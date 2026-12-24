@@ -1,0 +1,694 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Royal Christmas Journey — For Riya</title>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,500;0,700;1,400&family=Poppins:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; -webkit-user-select: none; user-select: none; }
+  html, body {
+    margin: 0; height: 100%; overflow: hidden;
+    background: #06091f; color: #fff6e0;
+    font-family: 'Poppins', system-ui, sans-serif;
+  }
+  canvas { position: fixed; inset: 0; touch-action: none; display: block; }
+  .glass {
+    position: fixed; left: 50%; transform: translateX(-50%);
+    text-align: center;
+    background: linear-gradient(135deg, rgba(18, 22, 58, 0.88), rgba(38, 16, 48, 0.82));
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(244, 207, 120, 0.55);
+    border-radius: 22px;
+    box-shadow: 0 12px 45px rgba(0, 0, 0, 0.55), 0 0 30px rgba(244, 207, 120, 0.25);
+    z-index: 4;
+  }
+  #crest {
+    top: 50%; transform: translate(-50%, -50%);
+    padding: 26px 34px; width: min(460px, 88vw);
+  }
+  #crest .sub {
+    font-size: 12px; letter-spacing: 3px; text-transform: uppercase;
+    color: #f4cf78; margin-bottom: 6px;
+  }
+  #crest h1 {
+    margin: 0 0 10px;
+    font-family: 'Great Vibes', cursive;
+    font-size: clamp(38px, 7vh, 56px);
+    font-weight: 400;
+    background: linear-gradient(90deg, #ffe8b0, #ffb6c8, #ffe8b0);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    text-shadow: 0 0 24px rgba(255, 200, 120, 0.25);
+  }
+  #crest p {
+    margin: 0 0 20px; font-size: 14px; color: #f6e7d4; opacity: 0.9; line-height: 1.5;
+  }
+  button.btn {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 16px; font-weight: 700; cursor: pointer;
+    border: 1px solid #ffe49e; border-radius: 40px;
+    padding: 12px 28px; color: #2b1300;
+    background: linear-gradient(135deg, #fff1c2, #e5a93c);
+    box-shadow: 0 6px 22px rgba(229, 169, 60, 0.45);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  button.btn:hover { transform: scale(1.04); box-shadow: 0 8px 30px rgba(255, 210, 100, 0.65); }
+  #note {
+    top: calc(16px + env(safe-area-inset-top, 0px));
+    padding: 14px 22px; width: min(500px, 84vw);
+    font-size: 15px; line-height: 1.55; color: #fff4df;
+    animation: popIn 0.35s ease-out;
+  }
+  @keyframes popIn {
+    from { opacity: 0; transform: translate(-50%, -10px) scale(0.96); }
+    to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+  }
+  #hint {
+    position: fixed; bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+    left: 50%; transform: translateX(-50%);
+    font-size: 12px; letter-spacing: 1px; color: rgba(255, 240, 210, 0.8);
+    text-shadow: 0 2px 8px #000; pointer-events: none; z-index: 3;
+  }
+  #wish {
+    bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+    padding: 12px 26px; white-space: nowrap;
+  }
+  #mute {
+    position: fixed; right: calc(12px + env(safe-area-inset-right, 0px));
+    top: calc(12px + env(safe-area-inset-top, 0px));
+    width: 42px; height: 42px; border-radius: 50%;
+    border: 1px solid rgba(244, 207, 120, 0.6);
+    background: rgba(16, 20, 52, 0.78); color: #ffe3a0;
+    font-size: 18px; cursor: pointer; z-index: 5;
+    backdrop-filter: blur(8px);
+  }
+  #progress {
+    position: fixed; left: 50%; top: calc(10px + env(safe-area-inset-top, 0px));
+    transform: translateX(-50%); width: min(220px, 42vw); height: 4px;
+    background: rgba(255, 255, 255, 0.16); border-radius: 99px; overflow: hidden;
+    z-index: 3; pointer-events: none;
+  }
+  #progress i {
+    display: block; height: 100%; width: 0%;
+    background: linear-gradient(90deg, #ff9ebb, #ffd87a);
+    border-radius: 99px;
+  }
+  #rot {
+    position: fixed; inset: 0; background: rgba(6, 9, 31, 0.94);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 20px; text-align: center; padding: 24px; z-index: 9;
+  }
+  #rot i {
+    width: 44px; height: 78px; border: 3px solid #ffe3a0; border-radius: 10px;
+    animation: r 2.4s ease-in-out infinite;
+  }
+  @keyframes r { 0%, 25% { transform: none; } 65%, 100% { transform: rotate(-90deg); } }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Royal Christmas Journey for Riya"></canvas>
+
+<div id="progress" hidden><i id="bar"></i></div>
+
+<div id="crest" class="glass">
+  <div class="sub">A Winter Fairytale</div>
+  <h1>For Riya 👑</h1>
+  <p>Ek chhoti si barf bhari duniya, sirf aapki muskurahat ke liye. Gate kholiye aur mere saath aage chaliye...</p>
+  <button id="open" class="btn">Tap to Open Royal Gate ✨</button>
+</div>
+
+<div id="note" class="glass" hidden></div>
+<div id="hint" hidden>Screen par kahin bhi tap karein chalne ke liye • Glowing cheezon par tap karein ✨</div>
+<button id="wish" class="btn glass" hidden>Make a Wish &amp; Release Lanterns 🏮</button>
+<button id="mute" aria-label="Mute or unmute music">🔊</button>
+
+<div id="rot" hidden>
+  <i></i>
+  <div style="font-size:15px;color:#ffe9c2">Poora 4K magic dekhne ke liye phone ko <b>Landscape (tedha)</b> ghuma lein ✨</div>
+  <button id="skip" class="btn">Phir bhi shuru karein</button>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const cv = $('c'), g = cv.getContext('2d', { alpha: false });
+const TAU = Math.PI * 2, R = Math.random;
+const END = 5400, GY = 365;
+
+let W, H, S, VW, dpr, skip = false;
+function size() {
+  dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+  W = innerWidth; H = innerHeight;
+  cv.width = Math.floor(W * dpr); cv.height = Math.floor(H * dpr);
+  cv.style.width = W + 'px'; cv.style.height = H + 'px';
+  S = Math.min(H / 460, W / 540);
+  VW = W / S;
+  $('rot').hidden = skip || !(H > W && W < 900);
+}
+addEventListener('resize', size);
+size();
+$('skip').onclick = () => { skip = true; size(); };
+
+// Offscreen ultra-crisp sprite generator
+function sprite(w, h, fn) {
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  fn(c.getContext('2d'));
+  return c;
+}
+const glow = col => sprite(160, 160, x => {
+  const q = x.createRadialGradient(80, 80, 0, 80, 80, 80);
+  q.addColorStop(0, col); q.addColorStop(0.45, col.replace(/[\d.]+\)$/, '0.28)'));
+  q.addColorStop(1, 'transparent');
+  x.fillStyle = q; x.fillRect(0, 0, 160, 160);
+});
+const gWarm = glow('rgba(255,205,110,0.85)');
+const gPink = glow('rgba(255,145,185,0.75)');
+const gCyan = glow('rgba(145,225,255,0.65)');
+const gRed  = glow('rgba(255,75,95,0.85)');
+const gWhite = glow('rgba(255,255,255,0.9)');
+
+const lit = (img, x, y, r, a = 1) => {
+  g.globalAlpha = a;
+  g.drawImage(img, x - r, y - r, r * 2, r * 2);
+  g.globalAlpha = 1;
+};
+function poly(col, p) {
+  g.fillStyle = col; g.beginPath(); g.moveTo(p[0], p[1]);
+  for (let i = 2; i < p.length; i += 2) g.lineTo(p[i], p[i + 1]);
+  g.closePath(); g.fill();
+}
+function dot(x, y, r, col) { g.fillStyle = col; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); }
+function box(x, y, w, h, col) { g.fillStyle = col; g.fillRect(x, y, w, h); }
+
+// Layered snowy pine sprite
+const pine = sprite(200, 320, x => {
+  x.fillStyle = '#36211a'; x.fillRect(90, 272, 20, 48);
+  for (let i = 0; i < 6; i++) {
+    const y = 8 + i * 40, w = 32 + i * 13;
+    const gr = x.createLinearGradient(100 - w, y, 100 + w, y + 72);
+    gr.addColorStop(0, '#0f3f42'); gr.addColorStop(0.5, '#195758'); gr.addColorStop(1, '#092b2e');
+    x.fillStyle = gr;
+    x.beginPath(); x.moveTo(100, y + 8); x.lineTo(100 + w, y + 74);
+    x.quadraticCurveTo(100, y + 54, 100 - w, y + 74); x.closePath(); x.fill();
+    x.fillStyle = '#eaf3ff';
+    x.beginPath(); x.moveTo(100, y); x.lineTo(100 + w * 0.72, y + 36);
+    x.quadraticCurveTo(100, y + 26, 100 - w * 0.72, y + 36); x.closePath(); x.fill();
+  }
+});
+const tree = (x, y, h) => g.drawImage(pine, x - h * 0.31, y - h, h * 0.62, h);
+
+// Atmosphere arrays
+const stars = Array.from({ length: 160 }, () => [R(), R() * 0.62, R() * 1.6 + 0.4, R() * 10]);
+const snowBack = Array.from({ length: 80 }, () => [R(), R(), R() * 1.4 + 0.6, R() * 10]);
+const snowFront = Array.from({ length: 70 }, () => [R(), R(), R() * 2.4 + 1.2, R() * 10]);
+
+let t = 0, cam = 0, opened = false, gp = 0, door = 0, doorGo = false, lightT = false;
+let wave = 0, finale = 0, near = false, noteTimer, shooting = null;
+const hero = { x: 160, to: 160, act: null, face: 1, step: 0 };
+let prints = [], sparks = [], lanterns = [], fireworks = [];
+
+function say(msg, dur = 6800) {
+  const n = $('note');
+  n.textContent = msg;
+  n.hidden = false;
+  clearTimeout(noteTimer);
+  noteTimer = setTimeout(() => { n.hidden = true; }, dur);
+}
+$('note').onclick = () => { $('note').hidden = true; };
+
+function burst(x, y, n, colors = ['#ffe49e', '#ff9ebb', '#ffffff']) {
+  for (let i = 0; i < n; i++) {
+    const ang = R() * TAU, spd = 50 + R() * 190;
+    sparks.push({
+      x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 70,
+      l: 0.9 + R() * 1.1, col: colors[i % colors.length], r: 1.5 + R() * 2
+    });
+  }
+}
+
+// Storyline gifts & interactive spots — 100% dedicated to Riya
+const gifts = [
+  [3300, '#c22645', "Gift #1: Aapki woh qaatil muskurahat, jo mera poora din bana deti hai 💖"],
+  [3375, '#1d8a64', "Gift #2: Aapki woh aankhein, jinki gehraai mein duniya thahar jaati hai ✨"],
+  [3525, '#6d4bc4', "Gift #3: Ek chhota sa wada — aapki har khushi mein main saath rahunga 💫"],
+  [3600, '#d88c1e', "Gift #4: Sabse pyaari Princess Riya ke liye dher saara sukoon aur pyaar 👑"]
+];
+
+const spots = [
+  { x: 650, w: 50, top: 240, at: 590, f() { this.open = t; burst(650, 270, 35); say("Welcome to your Royal Christmas World, Riya ✨ Is safar ka har hissa sirf aapke liye banaya gaya hai."); chime([72, 76, 79]); } },
+  { x: 1420, w: 80, top: 180, at: 1365, f() { if (!doorGo) { doorGo = true; burst(1420, 290, 75); say("Darwaza khul gaya... ab aage dekhiye, aasman ne aapke liye chaand aur roshni bicha di hai 🌙"); chime([72, 76, 79, 84]); } } },
+  { x: 2450, w: 360, top: 280, at: 2820, f() { say("Jaise ye pul do kinaron ko jodta hai, waise hi aapki baatein dil ko sukoon se jod deti hain ❄️"); } },
+  ...gifts.map(q => ({ x: q[0], w: 36, top: 300, at: q[0], f() { burst(q[0], 330, 40); say(q[2]); chime([79, 84]); } })),
+  { x: 3450, w: 100, top: 60, at: 3450, f() { lightT = true; burst(3450, 120, 70); say("Ye poora Christmas Tree aapke naam se jagmaga utha, Riya 🎄✨"); chime([72, 76, 79, 84, 88]); } },
+  { x: 4220, w: 120, top: 230, at: 4140, f() { wave = t; burst(4220, 260, 25); say("Thand bahut hai, par aapki yaad aur aapki muskurahat hamesha garmahat deti hai 🔥❤️"); } },
+  { x: 5180, w: 160, top: 0, at: 5080, f() {} }
+];
+
+cv.addEventListener('pointerdown', e => {
+  if (!opened || gp < 1) return;
+  const x = e.clientX / S + cam;
+  const y = (e.clientY - (H - 460 * S)) / S;
+  let s = spots.find(sp => Math.abs(x - sp.x) < sp.w && y > sp.top && y < 410);
+  let to = s ? s.at : Math.max(80, Math.min(5080, x));
+  if (door < 0.9 && to > 1365 && !(s && s.x === 1420)) { s = spots[1]; to = 1365; }
+  hero.to = to; hero.act = s || null;
+  $('note').hidden = true;
+});
+
+// Soft Web Audio music box (no YouTube restrictions)
+let ac, master, timer, next, ni = 0, muted = false;
+function tone(m, when, v, dur = 1.8) {
+  const f = 440 * 2 ** ((m - 69) / 12);
+  for (const [k, a, d] of [[1, v, dur], [2, v * 0.16, dur * 0.5]]) {
+    const o = ac.createOscillator(), n = ac.createGain();
+    o.type = k === 1 ? 'sine' : 'triangle';
+    o.frequency.value = f * k;
+    n.gain.setValueAtTime(0, when);
+    n.gain.linearRampToValueAtTime(a, when + 0.015);
+    n.gain.exponentialRampToValueAtTime(0.0008, when + d);
+    o.connect(n).connect(master);
+    o.start(when); o.stop(when + d);
+  }
+}
+function chime(a) { if (ac && !muted) a.forEach((m, i) => tone(m, ac.currentTime + i * 0.085, 0.1, 1.4)); }
+const melody = [76, 76, 76, 0, 76, 76, 76, 0, 76, 79, 72, 74, 76, 0, 0, 0, 77, 77, 77, 77, 77, 76, 76, 76, 76, 74, 74, 76, 74, 0, 79, 0];
+function startMusic() {
+  try {
+    ac = new (window.AudioContext || window.webkitAudioContext)();
+    master = ac.createGain(); master.gain.value = muted ? 0 : 0.55;
+    master.connect(ac.destination); ac.resume();
+    next = ac.currentTime + 0.15;
+    timer = setInterval(() => {
+      while (next < ac.currentTime + 0.45) {
+        const m = melody[ni % melody.length];
+        if (m) tone(m, next, 0.08, 1.2);
+        if (ni % 8 === 0) tone([48, 48, 53, 55][(ni / 8) % 4], next, 0.06, 2.4);
+        ni++; next += 0.38;
+      }
+    }, 100);
+  } catch (e) {}
+}
+$('mute').onclick = () => {
+  muted = !muted; $('mute').textContent = muted ? '🔇' : '🔊';
+  if (master) master.gain.value = muted ? 0 : 0.55;
+};
+document.addEventListener('visibilitychange', () => { if (ac) document.hidden ? ac.suspend() : ac.resume(); });
+
+$('open').onclick = () => {
+  opened = true; $('crest').hidden = true; $('progress').hidden = false; $('hint').hidden = false;
+  startMusic(); chime([72, 76, 79, 84, 88]);
+};
+
+$('wish').onclick = () => {
+  finale = 0.01; $('wish').hidden = true; $('hint').hidden = true; $('note').hidden = true;
+  chime([72, 76, 79, 84, 88, 91]);
+  for (let i = 0; i < 55; i++) {
+    lanterns.push({
+      x: 4750 + R() * 680, y: 390 + R() * 240,
+      v: 16 + R() * 26, s: 0.45 + R() * 0.9, p: R() * 9
+    });
+  }
+  for (let i = 0; i < 4; i++) {
+    setTimeout(() => spawnFirework(4820 + R() * 520, 75 + R() * 95), i * 950);
+  }
+};
+
+function spawnFirework(x, y) {
+  const cols = ['#ffd87a', '#ff9ebb', '#a6f0ff', '#ffffff'];
+  const c = cols[Math.floor(R() * cols.length)];
+  for (let i = 0; i < 38; i++) {
+    const a = (i / 38) * TAU, sp = 40 + R() * 110;
+    fireworks.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, l: 1.4 + R() * 0.6, col: c });
+  }
+}
+
+function update(dt) {
+  if (opened && gp < 1) {
+    gp = Math.min(1, gp + dt / 2.4);
+    if (gp < 0.08) for (let i = 0; i < 3; i++) burst(cam + VW / 2, 260, 14);
+  }
+  const d = hero.to - hero.x;
+  if (Math.abs(d) > 2) {
+    hero.face = Math.sign(d);
+    hero.x += hero.face * Math.min(Math.abs(d), 175 * dt);
+    hero.step += dt * 11;
+    if (!prints.length || Math.abs(prints[prints.length - 1].x - hero.x) > 22) {
+      prints.push({ x: hero.x, o: prints.length % 2 * 6, l: 6 });
+    }
+  } else {
+    hero.step = 0;
+    if (hero.act) { const a = hero.act; hero.act = null; a.f(); }
+  }
+  if (doorGo) door = Math.min(1, door + dt * 0.85);
+  const goal = Math.max(0, Math.min(END - VW, hero.x - VW * 0.38));
+  cam += (goal - cam) * Math.min(1, dt * 3.5);
+  $('bar').style.width = Math.min(100, (hero.x / 5080) * 100) + '%';
+
+  prints = prints.filter(p => (p.l -= dt) > 0);
+  sparks = sparks.filter(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 110 * dt; return (p.l -= dt) > 0; });
+  fireworks = fireworks.filter(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.985; p.vy = p.vy * 0.985 + 32 * dt; return (p.l -= dt) > 0; });
+
+  if (Math.random() < dt * 0.25 && !shooting) {
+    shooting = { x: VW * (0.2 + R() * 0.6), y: 20 + R() * 70, vx: -260, vy: 95, l: 1 };
+  }
+  if (shooting) {
+    shooting.x += shooting.vx * dt; shooting.y += shooting.vy * dt; shooting.l -= dt * 1.1;
+    if (shooting.l <= 0) shooting = null;
+  }
+
+  if (finale) {
+    finale += dt;
+    for (const l of lanterns) { l.y -= l.v * dt; l.x += Math.sin(t + l.p) * 8 * dt; }
+    if (Math.random() < dt * 0.55) spawnFirework(4800 + R() * 580, 65 + R() * 110);
+  }
+  near = hero.x > 4850;
+  $('wish').hidden = !near || !!finale;
+}
+
+function drawSky() {
+  const q = g.createLinearGradient(0, 0, 0, 460);
+  q.addColorStop(0, '#05081d');
+  q.addColorStop(0.5, '#191d57');
+  q.addColorStop(0.85, '#3b2e73');
+  q.addColorStop(1, '#684478');
+  box(0, 0, VW, 460, q);
+
+  // Flowing northern aurora ribbons
+  g.save();
+  g.globalCompositeOperation = 'lighter';
+  for (let band = 0; band < 3; band++) {
+    const gr = g.createLinearGradient(0, 30, 0, 220);
+    if (band === 0) { gr.addColorStop(0, 'rgba(60,255,200,0)'); gr.addColorStop(0.5, 'rgba(80,230,210,0.11)'); gr.addColorStop(1, 'rgba(60,255,200,0)'); }
+    if (band === 1) { gr.addColorStop(0, 'rgba(255,130,190,0)'); gr.addColorStop(0.5, 'rgba(255,130,190,0.09)'); gr.addColorStop(1, 'rgba(255,130,190,0)'); }
+    if (band === 2) { gr.addColorStop(0, 'rgba(130,160,255,0)'); gr.addColorStop(0.5, 'rgba(130,160,255,0.08)'); gr.addColorStop(1, 'rgba(130,160,255,0)'); }
+    g.fillStyle = gr;
+    g.beginPath();
+    g.moveTo(0, 240);
+    for (let x = 0; x <= VW; x += 24) {
+      const y = 75 + band * 28 + Math.sin(x * 0.008 + t * (0.45 + band * 0.12) + band * 2) * 28;
+      g.lineTo(x, y);
+    }
+    g.lineTo(VW, 240); g.closePath(); g.fill();
+  }
+  g.restore();
+
+  // Twinkling stars
+  for (const s of stars) {
+    g.globalAlpha = 0.4 + 0.6 * Math.sin(t * 2.2 + s[3]);
+    dot(s[0] * VW, s[1] * 460, s[2], '#ffffff');
+  }
+  g.globalAlpha = 1;
+
+  // Shooting star
+  if (shooting) {
+    g.save();
+    g.globalAlpha = Math.max(0, shooting.l);
+    const sg = g.createLinearGradient(shooting.x, shooting.y, shooting.x + 80, shooting.y - 30);
+    sg.addColorStop(0, '#fff9db'); sg.addColorStop(1, 'transparent');
+    g.strokeStyle = sg; g.lineWidth = 2.5;
+    g.beginPath(); g.moveTo(shooting.x, shooting.y); g.lineTo(shooting.x + 80, shooting.y - 30); g.stroke();
+    g.restore();
+  }
+
+  // Radiant moon
+  const reveal = Math.max(0, Math.min(1, (cam + VW * 0.5 - 1450) / 500)) * door;
+  const mx = VW * 0.74, my = 96, r = 28 + 26 * reveal;
+  lit(gCyan, mx, my, r * 3.8, 0.75);
+  lit(gWarm, mx, my, r * 2.1, 0.35);
+  dot(mx, my, r, '#fff8de');
+  dot(mx - r * 0.28, my - r * 0.2, r * 0.18, '#e8dcb8');
+  dot(mx + r * 0.32, my + r * 0.3, r * 0.12, '#e8dcb8');
+
+  // Distant snowy mountains + fairytale castle silhouette
+  if (reveal > 0) {
+    g.globalAlpha = reveal;
+    const o = -(cam * 0.08) % 380;
+    for (let x = o - 380; x < VW + 380; x += 380) {
+      poly('#2a316b', [x - 40, 355, x + 140, 130, x + 320, 355]);
+      poly('#dde8ff', [x + 96, 185, x + 140, 130, x + 186, 188, x + 162, 176, x + 140, 194, x + 118, 175]);
+    }
+    g.globalAlpha = 1;
+  }
+
+  // Parallax pine layers
+  for (const [p, y, h, a, gap] of [[0.2, 342, 110, 0.45, 62], [0.45, 355, 150, 0.72, 102]]) {
+    g.globalAlpha = a * (1 - reveal * 0.25);
+    let i = Math.floor(cam * p / gap) - 1;
+    for (; i * gap - cam * p < VW + gap; i++) {
+      tree(i * gap - cam * p, y, h * (0.78 + ((i * 37 % 10 + 10) % 10) / 30));
+    }
+    g.globalAlpha = 1;
+  }
+}
+
+function drawLights(x, y, w, n) {
+  for (let i = 0; i < n; i++) {
+    const px = x + w * i / (n - 1), py = y + Math.sin(i / (n - 1) * Math.PI * 3) * 7;
+    lit(i % 2 ? gWarm : gPink, px, py, 9, 0.5 + 0.5 * Math.sin(t * 3.5 + i));
+    dot(px, py, 2.2, i % 2 ? '#ffefb3' : '#ffd1e1');
+  }
+}
+
+function drawWorld() {
+  // Ground snow with soft contour
+  box(cam, 356, VW, 110, '#c8d9f8');
+  g.fillStyle = '#f2f7ff';
+  g.beginPath(); g.moveTo(cam, 460);
+  for (let x = cam; x < cam + VW + 40; x += 40) g.lineTo(x, 352 + Math.sin(x * 0.018) * 4);
+  g.lineTo(cam + VW + 40, 460); g.closePath(); g.fill();
+
+  // Snow sparkles
+  for (let i = Math.floor(cam / 34); i * 34 < cam + VW; i++) {
+    g.globalAlpha = Math.max(0, Math.sin(t * 2.5 + i * 5));
+    dot(i * 34, 370 + (i * 47 % 75), 1.6, '#fff');
+  }
+  g.globalAlpha = 1;
+
+  // Frozen mirror lake & wooden bridge
+  g.fillStyle = '#4763a8';
+  g.beginPath(); g.ellipse(2450, 392, 410, 50, 0, 0, TAU); g.fill();
+  for (let i = 0; i < 18; i++) {
+    box(2110 + i * 40 + Math.sin(t + i) * 7, 374 + i % 4 * 12, 26, 2, 'rgba(225,240,255,0.55)');
+  }
+  box(2080, 358, 740, 14, '#70442a');
+  for (let x = 2080; x <= 2820; x += 62) {
+    box(x, 322, 6, 48, '#8a5738'); box(x - 2, 319, 10, 5, '#fff');
+    if (x < 2800) { lit(gWarm, x + 3, 315, 16, 0.55 + 0.3 * Math.sin(t * 3 + x)); dot(x + 3, 315, 2.5, '#ffe8a8'); }
+  }
+  box(2080, 326, 740, 5, '#a87046');
+
+  for (const x of [340, 500, 820, 1010, 1210, 1320, 1520, 1660, 1890, 2940, 3100, 3780, 3980, 4440, 4640]) {
+    tree(x, 366, (x % 3) * 28 + 185);
+  }
+
+  // Royal mailbox
+  box(646, 312, 8, 52, '#5a3a2a');
+  box(620, 278, 60, 38, '#c9243b');
+  g.fillStyle = '#c9243b'; g.beginPath(); g.arc(650, 278, 30, Math.PI, 0); g.fill();
+  box(628, 292, 30, 4, '#3b0912'); box(622, 246, 56, 6, '#fff'); box(676, 268, 5, 24, '#ffd36b');
+  lit(gWarm, 650, 268, 36, 0.35 + 0.25 * Math.sin(t * 3));
+  const mo = spots[0].open;
+  if (mo && t - mo < 6) {
+    const y = 240 - Math.min(1, t - mo) * 48;
+    lit(gWarm, 650, y, 44);
+    box(628, y - 14, 44, 28, '#fff4dc');
+    poly('#e3c795', [628, y - 14, 650, y + 3, 672, y - 14]);
+    dot(650, y + 2, 5, '#c9243b');
+  }
+
+  // Enchanted Forest Door
+  tree(1320, 366, 275); tree(1520, 366, 275);
+  box(1364, 214, 112, 152, '#4b2c1d');
+  box(1376, 226, 88, 140, door ? '#ffe091' : '#26140c');
+  lit(gWarm, 1420, 295, 110 + door * 95, 0.35 + door * 0.6);
+  const dw = 88 * (1 - door * 0.85);
+  poly('#8a5330', [1376, 226, 1376 + dw, 226 + door * 14, 1376 + dw, 366 - door * 8, 1376, 366]);
+  for (let i = 1; i < 4; i++) box(1376 + dw * i / 4, 232 + door * 14, 2, 126 - door * 22, '#62371f');
+  dot(1376 + dw * 0.82, 298, 4.5, '#ffd36b');
+  poly('#fff', [1352, 218, 1420, 178, 1488, 218]);
+  drawLights(1345, 218, 150, 13);
+
+  // Grand Christmas Tree & Gifts
+  tree(3450, 370, 325);
+  if (lightT) {
+    const cols = [[gWarm, '#ffe082'], [gRed, '#ff5c72'], [gPink, '#ff9ebb'], [gWhite, '#ffffff']];
+    for (let r = 0; r < 8; r++) {
+      for (let i = 0; i <= r; i++) {
+        const x = 3450 + (i - r / 2) * 21, y = 122 + r * 28 + (i % 2) * 7;
+        const c = cols[(r + i) % 4];
+        lit(c[0], x, y, 12, 0.6 + 0.4 * Math.sin(t * 4.2 + r * 2 + i));
+        dot(x, y, 2.6, c[1]);
+      }
+    }
+  }
+  lit(gWarm, 3450, 56, lightT ? 68 : 22);
+  g.fillStyle = lightT ? '#ffe78a' : '#a9955f';
+  g.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const a = i * Math.PI / 5 - Math.PI / 2, r = i % 2 ? 7 : 18;
+    g.lineTo(3450 + Math.cos(a) * r, 56 + Math.sin(a) * r);
+  }
+  g.closePath(); g.fill();
+
+  for (const [x, c] of gifts) {
+    lit(gWarm, x, 348, 42, 0.45 + 0.3 * Math.sin(t * 3 + x));
+    box(x - 21, 330, 42, 36, c); box(x - 24, 324, 48, 10, c);
+    box(x - 3, 324, 6, 42, '#ffe9ad');
+    dot(x - 6, 321, 5, '#ffe9ad'); dot(x + 6, 321, 5, '#ffe9ad');
+  }
+
+  // Friendly Snowman & Warm Campfire
+  dot(4220, 340, 31, '#fff'); dot(4220, 297, 22, '#fff'); dot(4220, 265, 16, '#fff');
+  box(4203, 278, 34, 8, '#c9243b'); box(4226, 282, 8, 28, '#c9243b');
+  box(4207, 238, 26, 16, '#1f254a'); box(4201, 252, 38, 4, '#1f254a');
+  dot(4215, 262, 2.1, '#222'); dot(4226, 262, 2.1, '#222');
+  poly('#f08a24', [4220, 267, 4238, 270, 4220, 273]);
+  const wa = wave && t - wave < 4 ? Math.sin(t * 11) * 15 : 10;
+  g.strokeStyle = '#6a4330'; g.lineWidth = 4; g.beginPath();
+  g.moveTo(4200, 298); g.lineTo(4170, 312);
+  g.moveTo(4240, 298); g.lineTo(4268, 278 + wa); g.stroke();
+
+  lit(gWarm, 4315, 342, 130, 0.8 + 0.12 * Math.sin(t * 9));
+  box(4286, 358, 58, 8, '#5a3420');
+  for (const [dx, h, c] of [[-14, 38, '#e8531f'], [11, 44, '#f8861f'], [0, 28, '#ffd35a']]) {
+    poly(c, [4315 + dx - 14, 360, 4315 + dx + Math.sin(t * 12 + dx) * 5, 360 - h - Math.sin(t * 9 + dx) * 6, 4315 + dx + 14, 360]);
+  }
+  for (let i = 0; i < 14; i++) {
+    const p = (t * 0.55 + i / 14) % 1;
+    g.globalAlpha = 1 - p; dot(4315 + Math.sin(i * 3 + t * 2.5) * 18 * p, 348 - p * 130, 2, '#ffb852');
+  }
+  g.globalAlpha = 1;
+
+  // Starlight Overlook Cliff
+  poly('#0d1236', [5170, 352, 5205, 460, END + 600, 460, END + 600, 350]);
+  poly('#f2f7ff', [5040, 350, 5185, 348, 5170, 365, 5040, 365]);
+}
+
+function drawHero() {
+  const x = hero.x, sw = Math.sin(hero.step), y = GY - Math.abs(sw) * 3.2;
+  lit(gWarm, x + hero.face * 26, GY - 10, 125, 0.52);
+  g.save(); g.translate(x, y); g.scale(hero.face, 1); g.lineCap = 'round';
+  g.strokeStyle = '#2d1e3b'; g.lineWidth = 7; g.beginPath();
+  g.moveTo(-5, -24); g.lineTo(-6 + sw * 12, -2);
+  g.moveTo(5, -24); g.lineTo(6 - sw * 12, -2); g.stroke();
+  poly('#b51f3d', [-10, -58, 10, -58, 20, -20, -20, -20]);
+  box(-20, -24, 40, 5, '#fff0d2'); box(-2, -56, 4, 34, '#fff0d2');
+  dot(-5, -70, 15, '#3a1f1a'); dot(2, -70, 12, '#f6c7a0');
+  dot(7, -71, 1.8, '#2a1510'); dot(8, -66, 2.6, '#ee9b92');
+  g.fillStyle = '#b51f3d'; g.beginPath(); g.arc(0, -75, 13, Math.PI, 0); g.fill();
+  box(-14, -77, 28, 5, '#fff0d2'); dot(0, -90, 5, '#fff0d2');
+  const f = Math.sin(t * 4.5) * 4 + (hero.step ? 9 : 0);
+  g.strokeStyle = '#ffe1a8'; g.lineWidth = 7; g.beginPath();
+  g.moveTo(8, -57); g.lineTo(-7, -57); g.quadraticCurveTo(-22, -50 + f, -28 - f, -52 - f); g.stroke();
+  g.strokeStyle = '#b51f3d'; g.lineWidth = 6; g.beginPath(); g.moveTo(3, -49); g.lineTo(22, -40); g.stroke();
+  lit(gWarm, 26, -28, 38);
+  box(20, -36, 12, 16, '#ffd36b'); box(18, -39, 16, 4, '#6b4a1c'); box(18, -20, 16, 4, '#6b4a1c');
+  g.restore();
+}
+
+function drawGate() {
+  if (gp >= 1) return;
+  const e = gp * gp * (3 - 2 * gp), w = W / 2 * (1 - e * 0.94);
+  g.globalAlpha = 1 - Math.max(0, gp - 0.72) * 3.6;
+  for (const side of [0, 1]) {
+    g.save(); g.translate(side ? W : 0, 0); if (side) g.scale(-1, 1);
+    box(0, H * 0.08, w, H * 0.92, 'rgba(12, 11, 32, 0.88)');
+    g.strokeStyle = '#e8bd5c'; g.lineWidth = 3; g.beginPath();
+    for (let i = 0; i <= 8; i++) {
+      const x = w * i / 8, top = H * (0.22 - 0.14 * i / 8);
+      g.moveTo(x, H); g.lineTo(x, top); g.moveTo(x + 4, top); g.arc(x, top, 4, 0, TAU);
+    }
+    for (const y of [0.28, 0.68, 0.92]) { g.moveTo(0, H * y); g.lineTo(w, H * y); }
+    for (let i = 0; i < 8; i++) {
+      const x = w * (i + 0.5) / 8; g.moveTo(x + w / 18, H * 0.8); g.ellipse(x, H * 0.8, w / 18, H * 0.07, 0, 0, TAU);
+    }
+    g.stroke();
+    for (let i = 0; i < 14; i++) {
+      const x = w * i / 13, py = H * 0.28 + Math.sin(i * 1.4) * 8;
+      lit(i % 2 ? gWarm : gPink, x, py, 16, 0.6 + 0.4 * Math.sin(t * 3 + i));
+      dot(x, py, 2.6, '#fff3c4');
+    }
+    box(0, H * 0.05, 14, H, '#c99a3d');
+    g.restore();
+  }
+  g.globalAlpha = 1;
+}
+
+function draw() {
+  const k = S * dpr;
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  box(0, 0, W, H, '#05081d');
+  g.setTransform(k, 0, 0, k, 0, (H - 460 * S) * dpr);
+  drawSky();
+  g.save(); g.translate(-cam, 0);
+  drawWorld();
+
+  for (const p of prints) {
+    g.globalAlpha = Math.min(1, p.l / 3);
+    lit(gCyan, p.x, 370 + p.o, 14, g.globalAlpha * 0.6);
+    g.fillStyle = '#8fa9e0'; g.beginPath(); g.ellipse(p.x, 370 + p.o, 6, 2.5, 0, 0, TAU); g.fill();
+  }
+  g.globalAlpha = 1;
+  if (Math.abs(hero.to - hero.x) > 2) lit(gWarm, hero.to, 372, 18, 0.7);
+  drawHero();
+
+  for (const p of sparks) {
+    g.globalAlpha = Math.min(1, p.l);
+    dot(p.x, p.y, p.r, p.col);
+  }
+  for (const p of fireworks) {
+    g.globalAlpha = Math.min(1, p.l);
+    lit(gWarm, p.x, p.y, 10, g.globalAlpha * 0.6);
+    dot(p.x, p.y, 2.4, p.col);
+  }
+  g.globalAlpha = 1;
+
+  for (const l of lanterns) {
+    const x = l.x, y = l.y, s = l.s;
+    if (y < -40) continue;
+    lit(gWarm, x, y, 36 * s, 0.85);
+    poly('#ffaa42', [x - 9 * s, y - 13 * s, x + 9 * s, y - 13 * s, x + 7 * s, y + 10 * s, x - 7 * s, y + 10 * s]);
+    box(x - 4 * s, y + 5 * s, 8 * s, 5 * s, '#fff4be');
+  }
+  g.restore();
+
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  for (const f of snowBack) {
+    const y = ((f[1] + t * 0.015 * f[2]) % 1) * H;
+    const x = ((f[0] * W + Math.sin(t * 0.8 + f[3]) * 14 - cam * 0.15) % W + W) % W;
+    dot(x, y, f[2], 'rgba(220,235,255,0.45)');
+  }
+  for (const f of snowFront) {
+    const y = ((f[1] + t * 0.028 * f[2]) % 1) * H;
+    const x = ((f[0] * W + Math.sin(t + f[3]) * 22 - cam * 0.35) % W + W) % W;
+    dot(x, y, f[2], 'rgba(255,255,255,0.88)');
+  }
+
+  if (finale > 1.8) {
+    const a = Math.min(1, (finale - 1.8) / 2.6);
+    g.globalAlpha = a; g.textAlign = 'center';
+    g.fillStyle = '#fff2c2';
+    g.font = `${Math.min(58, W / 11)}px "Great Vibes", Georgia, serif`;
+    g.shadowColor = '#ffb84d'; g.shadowBlur = 22;
+    g.fillText('Merry Christmas, Riya ✨', W / 2, H * 0.24);
+    g.font = `${Math.min(18, W / 30)}px "Playfair Display", Georgia, serif`;
+    g.shadowBlur = 10;
+    g.fillText('Hamesha aise hi muskurati rehna, meri Princess 👑', W / 2, H * 0.32);
+    g.shadowBlur = 0; g.globalAlpha = 1;
+  }
+  drawGate();
+}
+
+let last = 0;
+function loop(ms) {
+  requestAnimationFrame(loop);
+  if (ms - last < 14) return;
+  const dt = Math.min(0.05, (ms - last) / 1000);
+  last = ms; t += dt;
+  update(dt); draw();
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
